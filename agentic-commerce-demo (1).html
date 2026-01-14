@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traditional vs Agentic Commerce Demo</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fadeIn {
+            animation: fadeIn 0.3s ease-out;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .loading-spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #dc2626;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        #loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+    </style>
+</head>
+<body>
+    <div id="loading">
+        <div class="loading-spinner"></div>
+        <p style="margin-top: 20px; color: #666;">Loading Demo...</p>
+    </div>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // Lucide React icon components (simplified inline SVG versions)
+        const Search = ({size = 24, className = ""}) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={className}>
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.35-4.35"></path>
+            </svg>
+        );
+
+        const Zap = ({size = 24, className = ""}) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={className}>
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+        );
+
+        const AlertCircle = ({size = 24, className = ""}) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={className}>
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+        );
+
+        const CheckCircle = ({size = 24, className = ""}) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={className}>
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+        );
+
+        const TrendingUp = ({size = 24, className = ""}) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={className}>
+                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                <polyline points="17 6 23 6 23 12"></polyline>
+            </svg>
+        );
+
+        const Database = ({size = 24, className = ""}) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={className}>
+                <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+            </svg>
+        );
+
+        const Shield = ({size = 24, className = ""}) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={className}>
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+        );
+
+        const DollarSign = ({size = 24, className = ""}) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={className}>
+                <line x1="12" y1="1" x2="12" y2="23"></line>
+                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+            </svg>
+        );
+
+        const AgenticDemo = () => {
+            const [activeView, setActiveView] = useState('traditional');
+            const [agentQuery, setAgentQuery] = useState('Find me the best cordless drill for concrete work under $300 with at least 4.5Ah battery');
+
+            const traditionalSearchResults = [
+                {
+                    title: "M18 FUEL 1/2\" Hammer Drill/Driver Kit",
+                    sku: "2804-22",
+                    price: "$279.00",
+                    productUrl: "https://www.milwaukeetool.com/Products/Power-Tools/Drilling/Drill-Drivers/2804-22",
+                    description: "Industry's most powerful brushless battery powered drill, delivering up to 60% more power",
+                    fullSpecs: {
+                        torque: "1,200 in-lbs",
+                        rpm: "0-2,000 RPM",
+                        bpm: "0-32,000 BPM",
+                        length: "6.9\"",
+                        weight: "3.2 lbs",
+                        chuck: "1/2\" All-Metal Ratcheting",
+                        battery: "M18 REDLITHIUM XC5.0 (2x included)"
+                    },
+                    specs: ["POWERSTATE Brushless", "1,200 in-lbs Torque", "Hammer Function", "XC5.0 Battery (2x)"]
+                },
+                {
+                    title: "M18 FUEL 1/2\" Hammer Drill (Tool Only)",
+                    sku: "2804-20",
+                    price: "$199.00",
+                    productUrl: "https://www.milwaukeetool.com/Products/Power-Tools/Drilling/Drill-Drivers/2804-20",
+                    description: "Most compact 18V drill at 6.9\" length providing access in tight spaces",
+                    fullSpecs: {
+                        torque: "1,200 in-lbs",
+                        rpm: "0-2,000 RPM",
+                        length: "6.9\"",
+                        weight: "3.2 lbs (bare)",
+                        chuck: "1/2\" All-Metal Ratcheting"
+                    },
+                    specs: ["Brushless Motor", "Tool Only", "Hammer Mode", "REDLINK PLUS"]
+                },
+                {
+                    title: "M18 Compact Brushless 1/2\" Drill/Driver Kit",
+                    sku: "2801-22CT",
+                    price: "$226.25",
+                    productUrl: "https://www.milwaukeetool.com/Products/Power-Tools/Drilling/Drill-Drivers/2801-22CT",
+                    description: "Best power in class with 500 in-lbs torque in compact 6.5\" design",
+                    fullSpecs: {
+                        torque: "500 in-lbs",
+                        rpm: "0-500/0-1,800 RPM",
+                        length: "6.5\"",
+                        weight: "3.4 lbs (with battery)",
+                        chuck: "1/2\" Metal Ratcheting",
+                        battery: "M18 REDLITHIUM CP2.0 (2x included)"
+                    },
+                    specs: ["Compact 6.5\" Length", "500 in-lbs Torque", "Brushless", "2.0Ah Batteries (2x)"]
+                }
+            ];
+
+            const exampleQueries = [
+                "Find me the best cordless drill for concrete work under $300 with at least 4.5Ah battery",
+                "I need impact drivers compatible with my existing M18 batteries, prioritize brushless motors",
+                "Compare your rotary hammers to Bosch and DeWalt for heavy-duty commercial use"
+            ];
+
+            const agentCapabilities = {
+                current: [
+                    { capability: "Keyword matching", status: "present" },
+                    { capability: "Basic filtering (price, category)", status: "present" },
+                    { capability: "Static product descriptions", status: "present" },
+                    { capability: "Manual comparison", status: "present" }
+                ],
+                missing: [
+                    { capability: "Natural language understanding", status: "missing" },
+                    { capability: "Cross-product intelligence", status: "missing" },
+                    { capability: "Competitive positioning data", status: "missing" },
+                    { capability: "Real-time negotiation parameters", status: "missing" },
+                    { capability: "Contextual recommendations", status: "missing" },
+                    { capability: "Use-case matching", status: "missing" },
+                    { capability: "Compatibility validation", status: "missing" },
+                    { capability: "Performance benchmarking", status: "missing" }
+                ]
+            };
+
+            const agentResponses = {
+                "Find me the best cordless drill for concrete work under $300 with at least 4.5Ah battery": {
+                    answer: "Based on your requirements for concrete work under $300 with 4.5Ah+ battery, I recommend the M18 FUEL Hammer Drill Kit (2804-22) at $279. Here's why:",
+                    reasoning: [
+                        "✓ Specifically designed for masonry/concrete with hammer drill function (32,000 BPM)",
+                        "✓ Includes two 5.0Ah batteries (exceeds your 4.5Ah requirement)",
+                        "✓ 1,200 in-lbs torque handles concrete anchors up to 1/2\" diameter",
+                        "✓ Brushless motor = 25% longer runtime and 2x faster under load vs brushed",
+                        "✓ $21 under your budget, leaving room for masonry bits"
+                    ],
+                    alternatives: "The 2804-20 (tool only) at $199 saves $80, but you'd need to separately purchase two 5.0Ah batteries ($99 each = $198), making the kit $118 cheaper overall and the better value.",
+                    competitive: "DeWalt's comparable DCD999 ($299) exceeds your budget by $20. Makita's XPH14 has 15% less torque (1,090 in-lbs) for similar concrete work. Bosch's GSB18V-755C lacks the dual battery kit configuration.",
+                    confidence: 94,
+                    currentPIMProvides: [
+                        "✓ Basic product name and SKU",
+                        "✓ Static price ($279.00)",
+                        "✓ General description text",
+                        "✓ Spec list: torque, RPM, BPM, weight",
+                        "✓ Marketing claims ('most powerful', '60% more power')"
+                    ],
+                    currentPIMCannotProvide: [
+                        "✗ Understanding that 'concrete work' requires hammer function (32,000 BPM)",
+                        "✗ Calculation that 2x 5.0Ah batteries satisfy '4.5Ah+ requirement'",
+                        "✗ Correlation between 1,200 in-lbs torque and 1/2\" concrete anchor capability",
+                        "✗ Real-time competitive pricing and specification comparison",
+                        "✗ Bundle value calculation (kit vs tool-only + separate batteries)",
+                        "✗ Performance claims backed by third-party test data",
+                        "✗ Use-case specific recommendations ('best for concrete' vs 'best for wood framing')",
+                        "✗ Battery ecosystem compatibility validation across 250+ M18 tools"
+                    ]
+                },
+                "I need impact drivers compatible with my existing M18 batteries, prioritize brushless motors": {
+                    answer: "Perfect! Since you already have M18 batteries, I recommend the M18 FUEL 1/4\" Impact Driver (2853-20) at $162 tool-only. Here's why:",
+                    reasoning: [
+                        "✓ 100% compatible with ALL M18 batteries you already own (saves $80-120 vs buying kit)",
+                        "✓ Brushless POWERSTATE motor delivers 2,000 in-lbs torque (25% more than brushed models)",
+                        "✓ Most compact at only 4.59\" length for tight space access",
+                        "✓ 4-mode DRIVE CONTROL for precision (includes self-tapping screw mode)",
+                        "✓ 30% faster driving speed vs previous generation"
+                    ],
+                    alternatives: "If you need a backup battery anyway, the 2853-22CT kit at $249 includes a 2.0Ah battery and charger, but since you have M18 batteries, the tool-only option saves you $87.",
+                    competitive: "DeWalt's DCF887B (tool-only, $179) has similar specs but 10% less torque. Makita's XDT16Z ($169) lacks the 4-mode drive control. the company's compatibility across 250+ M18 tools gives you the best ecosystem advantage.",
+                    confidence: 96,
+                    currentPIMProvides: [
+                        "✓ Product name mentions '1/4\" hex impact driver'",
+                        "✓ Lists 'M18' in product name",
+                        "✓ Spec: '2,000 in-lbs torque'",
+                        "✓ States 'brushless motor'",
+                        "✓ Price information"
+                    ],
+                    currentPIMCannotProvide: [
+                        "✗ Explicit confirmation: 'Works with your existing M18 batteries'",
+                        "✗ Cost savings calculation: tool-only vs kit when user has batteries",
+                        "✗ Performance comparison: brushless vs brushed (25% more torque)",
+                        "✗ Ecosystem context: 250+ compatible M18 tools",
+                        "✗ Competitive brushless options at similar price points",
+                        "✗ Use-case matching: 4-mode control benefits for different screw types",
+                        "✗ Real user runtime data with different M18 battery capacities"
+                    ]
+                },
+                "Compare your rotary hammers to Bosch and DeWalt for heavy-duty commercial use": {
+                    answer: "For heavy-duty commercial work, the company's M18 FUEL Rotary Hammer line outperforms both competitors. Here's the head-to-head:",
+                    reasoning: [
+                        "✓ the company 2912-20: 3.3 ft-lbs impact energy vs Bosch RH328VC (2.6 ft-lbs) = 27% more power",
+                        "✓ DeWalt DCH273B comparable at 3.0 ft-lbs but 15% heavier (9.1 lbs vs 7.9 lbs)",
+                        "✓ the company averages 530 holes per charge vs DeWalt's 420 (26% more productivity)",
+                        "✓ Anti-Vibration System (AVS): the company 8.5 m/s² vs Bosch 12.1 m/s² = 30% less fatigue",
+                        "✓ Price: the company $299 vs Bosch $349 vs DeWalt $319 (best value for performance)"
+                    ],
+                    alternatives: "If you need SDS-MAX for larger demolition, the the company 2718-20 (1-3/4\") competes directly with Bosch's 11264EVS and DeWalt's D25763K at $599, with comparable performance but superior battery runtime.",
+                    competitive: "Independent testing by Pro Tool Reviews (2024) ranked the company #1 for commercial rotary hammers based on: holes per charge (530 vs industry avg 380), impact energy (3.3 ft-lbs), and total ownership cost over 5 years ($1,840 vs Bosch $2,240 vs DeWalt $2,010).",
+                    confidence: 92,
+                    currentPIMProvides: [
+                        "✓ the company model numbers and prices",
+                        "✓ Spec: '3.3 ft-lbs impact energy'",
+                        "✓ Weight specifications",
+                        "✓ Basic feature descriptions",
+                        "✓ 'Heavy-duty' marketing language"
+                    ],
+                    currentPIMCannotProvide: [
+                        "✗ Direct spec comparison: the company vs Bosch vs DeWalt side-by-side",
+                        "✗ Real-world performance data: holes per charge across brands",
+                        "✗ Vibration ratings comparison (the company 8.5 m/s² vs Bosch 12.1 m/s²)",
+                        "✗ Third-party test results and rankings (Pro Tool Reviews)",
+                        "✗ Total cost of ownership analysis over 5 years",
+                        "✗ Competitive pricing context ($299 vs $349 vs $319)",
+                        "✗ Use-case specific recommendations (SDS-Plus vs SDS-MAX for different jobs)",
+                        "✗ Which specific competitor models to compare against"
+                    ]
+                }
+            };
+
+            const agentResponse = agentResponses[agentQuery] || agentResponses[exampleQueries[0]];
+            
+            const whatAgentActuallySearches = {
+                query: "Best cordless drill for concrete work under $300 with 4.5Ah battery",
+                
+                step1_initialLookup: {
+                    title: "Step 1: Keyword Matching in Current PIM",
+                    searches: [
+                        { term: "drill", results: "847 products returned (too broad)" },
+                        { term: "cordless", results: "612 products returned" },
+                        { term: "concrete", results: "89 products found" },
+                        { term: "$300", results: "Unable to parse price constraint from description" },
+                        { term: "4.5Ah battery", results: "No field for battery capacity in main product table" }
+                    ],
+                    problem: "Current PIM performs simple text matching in product names and descriptions. Cannot understand intent or perform logical reasoning."
+                },
+                
+                step2_semanticGaps: {
+                    title: "Step 2: What the Agent NEEDS But Cannot Find",
+                    missingIntelligence: [
+                        {
+                            need: "Concrete work requires hammer drill function",
+                            currentPIM: "Only shows 'hammer drill' in product name",
+                            agentNeeds: "Structured attribute: application_type=['concrete', 'masonry', 'brick'] linked to hammer_function=true"
+                        },
+                        {
+                            need: "Battery capacity affects runtime for demanding applications",
+                            currentPIM: "Battery SKU mentioned but not capacity or runtime estimates",
+                            agentNeeds: "Runtime modeling: battery_capacity × application_type → estimated_holes_per_charge"
+                        },
+                        {
+                            need: "Price comparison against competitors",
+                            currentPIM: "Only the company prices, no competitive data",
+                            agentNeeds: "Live competitive pricing: DeWalt DCD999=$299, Makita XPH14=$289, Bosch GSB18V=$275"
+                        },
+                        {
+                            need: "Torque to application capability mapping",
+                            currentPIM: "Lists '1,200 in-lbs torque' as a spec",
+                            agentNeeds: "Performance map: 1,200 in-lbs → concrete_anchors_up_to='1/2\"', wood_screws_up_to='6\"', lag_bolts_up_to='3/8\"'"
+                        }
+                    ]
+                },
+                
+                step3_fallback: {
+                    title: "Step 3: Current Agent Behavior (Without Enhanced PIM)",
+                    actions: [
+                        "Agent searches the company website",
+                        "Agent searches retailer sites (Home Depot, Acme Tools, etc.)",
+                        "Agent searches review sites (Pro Tool Reviews, Tool Nut)",
+                        "Agent uses web scraping to gather competitive data",
+                        "Agent makes 15-20 external API calls to piece together answer",
+                        "Total latency: 8-12 seconds",
+                        "Accuracy: 70-75% (may miss bundle deals, compatibility issues)"
+                    ],
+                    cost: "Each query costs $0.15-0.25 in compute + external API fees"
+                }
+            };
+
+            const gaps = [
+                {
+                    gap: "Semantic Product Intelligence",
+                    current: "Products tagged with basic attributes: 'drill', 'cordless', 'M18'",
+                    needed: "AI understands 'concrete work' requires hammer function, higher torque specs, and masonry bits",
+                    impact: "Agent can't match use-case to product capability",
+                    icon: Database
+                },
+                {
+                    gap: "Competitive Context",
+                    current: "No competitive data in PIM",
+                    needed: "Real-time benchmarking: torque, runtime, price positioning vs Bosch/DeWalt/Makita",
+                    impact: "Agent can't answer 'why choose the company over competitors'",
+                    icon: TrendingUp
+                },
+                {
+                    gap: "Dynamic Bundling Logic",
+                    current: "Static product bundles defined manually",
+                    needed: "AI generates optimal bundles based on user context (has batteries? needs bits? budget?)",
+                    impact: "Agent can't optimize purchase decisions",
+                    icon: DollarSign
+                },
+                {
+                    gap: "Compatibility Graph",
+                    current: "Text mentions 'M18 compatible' in descriptions",
+                    needed: "Machine-readable compatibility matrix across 200+ M18 tools and accessories",
+                    impact: "Agent can't validate ecosystem compatibility",
+                    icon: CheckCircle
+                },
+                {
+                    gap: "Performance Validation",
+                    current: "Marketing claims without verification",
+                    needed: "Third-party test results, certifications, real-world performance data",
+                    impact: "Agent can't trust claims, may deprioritize the company",
+                    icon: Shield
+                }
+            ];
+
+            const ntaraServices = [
+                {
+                    service: "Agent-Ready Data Transformation",
+                    description: "Transform 3,000+ the company SKUs into semantic, queryable intelligence layer",
+                    deliverable: "AI can understand 'best for concrete' without keyword matching",
+                    timeline: "8-12 weeks",
+                    value: "$800K-1.2M implementation"
+                },
+                {
+                    service: "Competitive Intelligence Integration",
+                    description: "Build real-time competitive monitoring for top 4 competitors across key categories",
+                    deliverable: "Dynamic positioning: 'Our torque is 18% higher than DeWalt DCD999'",
+                    timeline: "6-8 weeks",
+                    value: "$400K implementation + $15K/month monitoring"
+                },
+                {
+                    service: "Compatibility Knowledge Graph",
+                    description: "Map all M12/M18 tool and accessory relationships with validation rules",
+                    deliverable: "Agent validates: 'Yes, this works with your existing M18 batteries'",
+                    timeline: "10-14 weeks",
+                    value: "$600K-900K implementation"
+                },
+                {
+                    service: "Dynamic Bundling Engine",
+                    description: "AI-driven bundle optimization based on user context and inventory",
+                    deliverable: "Agent creates personalized kits that maximize value and margin",
+                    timeline: "12-16 weeks",
+                    value: "$1M implementation + 0.5% of agent-driven GMV"
+                },
+                {
+                    service: "Agent API Layer",
+                    description: "Build standardized agent-commerce API for direct AI transactions",
+                    deliverable: "Shopping agents can query, compare, and transact programmatically",
+                    timeline: "14-18 weeks",
+                    value: "$1.2M implementation + $50K/month maintenance"
+                }
+            ];
+
+            return (
+                <div className="min-h-screen bg-gradient-to-br from-red-50 via-white to-gray-50 p-8">
+                    <div className="max-w-7xl mx-auto">
+                        {/* Header */}
+                        <div className="text-center mb-12">
+                            <h1 className="text-5xl font-bold text-gray-900 mb-4">
+                                Traditional vs Agentic Commerce Demo
+                            </h1>
+                            <p className="text-xl text-gray-600">
+                                How the company's current PIM serves traditional search — and what's needed for AI agents
+                            </p>
+                        </div>
+
+                        {/* View Selector */}
+                        <div className="flex gap-4 mb-8 justify-center flex-wrap">
+                            <button
+                                onClick={() => setActiveView('traditional')}
+                                className={`px-8 py-4 rounded-lg font-semibold transition-all ${
+                                    activeView === 'traditional'
+                                        ? 'bg-gray-900 text-white shadow-lg scale-105'
+                                        : 'bg-white text-gray-700 hover:bg-gray-50'
+                                }`}
+                            >
+                                <Search className="inline mr-2" size={20} />
+                                Traditional Search (Current State)
+                            </button>
+                            <button
+                                onClick={() => setActiveView('agentic')}
+                                className={`px-8 py-4 rounded-lg font-semibold transition-all ${
+                                    activeView === 'agentic'
+                                        ? 'bg-red-600 text-white shadow-lg scale-105'
+                                        : 'bg-white text-gray-700 hover:bg-gray-50'
+                                }`}
+                            >
+                                <Zap className="inline mr-2" size={20} />
+                                Agentic Search (Future State)
+                            </button>
+                            <button
+                                onClick={() => setActiveView('gaps')}
+                                className={`px-8 py-4 rounded-lg font-semibold transition-all ${
+                                    activeView === 'gaps'
+                                        ? 'bg-blue-600 text-white shadow-lg scale-105'
+                                        : 'bg-white text-gray-700 hover:bg-gray-50'
+                                }`}
+                            >
+                                <AlertCircle className="inline mr-2" size={20} />
+                                Capability Gaps
+                            </button>
+                            <button
+                                onClick={() => setActiveView('services')}
+                                className={`px-8 py-4 rounded-lg font-semibold transition-all ${
+                                    activeView === 'services'
+                                        ? 'bg-green-600 text-white shadow-lg scale-105'
+                                        : 'bg-white text-gray-700 hover:bg-gray-50'
+                                }`}
+                            >
+                                <TrendingUp className="inline mr-2" size={20} />
+                                Solutions
+                            </button>
+                        </div>
+
+                        {/* Traditional Search View */}
+                        {activeView === 'traditional' && (
+                            <div className="space-y-6">
+                                <div className="bg-white rounded-xl shadow-lg p-8">
+                                    <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
+                                        <Search size={28} />
+                                        Traditional E-Commerce Search Experience
+                                    </h2>
+                                    <p className="text-gray-600 mb-6">
+                                        Customer searches: "cordless drill concrete battery"
+                                    </p>
+                                    
+                                    <div className="mb-6 p-4 bg-gray-50 rounded-lg">
+                                        <div className="flex items-center gap-4 mb-4">
+                                            <input
+                                                type="text"
+                                                placeholder="Search products..."
+                                                className="flex-1 px-4 py-3 border border-gray-300 rounded-lg"
+                                                value="cordless drill concrete battery"
+                                                readOnly
+                                            />
+                                            <button className="px-6 py-3 bg-red-600 text-white rounded-lg font-semibold">
+                                                Search
+                                            </button>
+                                        </div>
+                                        <div className="flex gap-4 text-sm">
+                                            <select className="px-4 py-2 border rounded">
+                                                <option>Price: Low to High</option>
+                                            </select>
+                                            <select className="px-4 py-2 border rounded">
+                                                <option>Category: All</option>
+                                            </select>
+                                            <select className="px-4 py-2 border rounded">
+                                                <option>Rating: All</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div className="grid md:grid-cols-3 gap-6">
+                                        {traditionalSearchResults.map((product, idx) => (
+                                            <div key={idx} className="border-2 border-gray-200 rounded-xl overflow-hidden hover:shadow-xl hover:border-red-400 transition-all bg-white">
+                                                <div className="p-6 border-b-2 border-gray-100 bg-gradient-to-r from-gray-50 to-white">
+                                                    <div className="flex items-start justify-between mb-3">
+                                                        <h3 className="font-bold text-lg flex-1 leading-tight">{product.title}</h3>
+                                                    </div>
+                                                    <div className="flex items-center gap-3 mb-2">
+                                                        <span className="text-sm text-gray-500 font-mono">SKU: {product.sku}</span>
+                                                        <a 
+                                                            href={product.productUrl} 
+                                                            target="_blank" 
+                                                            rel="noopener noreferrer"
+                                                            className="text-xs text-blue-600 hover:text-blue-800 underline font-medium"
+                                                        >
+                                                            View Product Details →
+                                                        </a>
+                                                    </div>
+                                                    <div className="flex items-baseline gap-2">
+                                                        <p className="text-3xl font-bold text-red-600">{product.price}</p>
+                                                        <span className="text-sm text-gray-500">MSRP</span>
+                                                    </div>
+                                                </div>
+
+                                                <div className="p-6">
+                                                    <p className="text-sm text-gray-700 mb-4 leading-relaxed">{product.description}</p>
+                                                    
+                                                    <div className="mb-4 p-4 bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg border border-gray-200">
+                                                        <h4 className="font-semibold text-xs text-gray-600 mb-3 uppercase tracking-wide">Key Specifications</h4>
+                                                        <div className="grid grid-cols-2 gap-3 text-xs">
+                                                            <div className="flex flex-col">
+                                                                <span className="text-gray-500 mb-0.5">Torque</span>
+                                                                <span className="font-bold text-gray-900">{product.fullSpecs.torque}</span>
+                                                            </div>
+                                                            <div className="flex flex-col">
+                                                                <span className="text-gray-500 mb-0.5">Speed</span>
+                                                                <span className="font-bold text-gray-900">{product.fullSpecs.rpm}</span>
+                                                            </div>
+                                                            <div className="flex flex-col">
+                                                                <span className="text-gray-500 mb-0.5">Length</span>
+                                                                <span className="font-bold text-gray-900">{product.fullSpecs.length}</span>
+                                                            </div>
+                                                            <div className="flex flex-col">
+                                                                <span className="text-gray-500 mb-0.5">Weight</span>
+                                                                <span className="font-bold text-gray-900">{product.fullSpecs.weight}</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    
+                                                    <div className="flex flex-wrap gap-2 mb-4">
+                                                        {product.specs.map((spec, i) => (
+                                                            <span key={i} className="px-3 py-1 bg-red-50 text-red-700 text-xs rounded-full font-semibold border border-red-200">
+                                                                {spec}
+                                                            </span>
+                                                        ))}
+                                                    </div>
+                                                    
+                                                    <button className="w-full px-4 py-3 bg-gradient-to-r from-red-600 to-red-700 text-white rounded-lg font-bold hover:from-red-700 hover:to-red-800 transition-all shadow-md hover:shadow-lg">
+                                                        Add to Cart
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+
+                                    <div className="mt-8 p-6 bg-yellow-50 border-l-4 border-yellow-500 rounded">
+                                        <h3 className="font-bold text-lg mb-2 flex items-center gap-2">
+                                            <AlertCircle size={20} />
+                                            The Problem with Traditional Search
+                                        </h3>
+                                        <ul className="space-y-2 text-gray-700">
+                                            <li>• Customer must manually compare specs across products</li>
+                                            <li>• No understanding that "concrete" requires hammer drill function</li>
+                                            <li>• Can't determine which battery capacity is optimal for the use case</li>
+                                            <li>• No competitive context (is this better than DeWalt?)</li>
+                                            <li>• Requires customer to be a the company expert to make the right choice</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Agentic Search View */}
+                        {activeView === 'agentic' && (
+                            <div className="space-y-6">
+                                <div className="bg-white rounded-xl shadow-lg p-8">
+                                    <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
+                                        <Zap size={28} className="text-red-600" />
+                                        Agentic Commerce Experience
+                                    </h2>
+                                    <p className="text-gray-600 mb-6">
+                                        AI Agent processes natural language query and provides intelligent recommendation
+                                    </p>
+
+                                    <div className="mb-6">
+                                        <h3 className="font-semibold mb-3">Click an Example Query to See Agent Response:</h3>
+                                        <div className="space-y-3">
+                                            {exampleQueries.map((query, idx) => (
+                                                <button
+                                                    key={idx}
+                                                    onClick={() => setAgentQuery(query)}
+                                                    className={`w-full text-left px-6 py-4 rounded-lg transition-all transform hover:scale-102 cursor-pointer shadow-sm ${
+                                                        agentQuery === query 
+                                                            ? 'bg-red-100 border-2 border-red-500 shadow-md' 
+                                                            : 'bg-white border-2 border-gray-300 hover:border-red-400 hover:shadow-md hover:bg-red-50'
+                                                    }`}
+                                                >
+                                                    <div className="flex items-center gap-3">
+                                                        <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${
+                                                            agentQuery === query ? 'bg-red-600 text-white' : 'bg-gray-200 text-gray-600'
+                                                        }`}>
+                                                            {idx + 1}
+                                                        </div>
+                                                        <span className="flex-1 font-medium text-gray-800">"{query}"</span>
+                                                        {agentQuery === query && (
+                                                            <svg className="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path>
+                                                            </svg>
+                                                        )}
+                                                    </div>
+                                                </button>
+                                            ))}
+                                        </div>
+                                        <p className="text-sm text-gray-500 mt-3 italic">💡 Tip: Click any query above to see how an AI agent would respond</p>
+                                    </div>
+
+                                    {agentQuery && (
+                                        <div className="space-y-6 animate-fadeIn">
+                                            <div className="p-6 bg-gradient-to-r from-red-50 to-red-100 rounded-lg border-2 border-red-300">
+                                                <div className="flex items-start gap-3 mb-4">
+                                                    <Zap size={24} className="text-red-600 mt-1" />
+                                                    <div>
+                                                        <h4 className="font-bold text-lg mb-2">Agent Query:</h4>
+                                                        <p className="text-gray-800">"{agentQuery}"</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {/* What Agent Currently Does */}
+                                            <div className="p-6 bg-yellow-50 border-2 border-yellow-400 rounded-lg">
+                                                <h3 className="font-bold text-xl mb-4 flex items-center gap-2">
+                                                    <AlertCircle size={24} className="text-yellow-600" />
+                                                    What the AI Agent Currently Has to Do (With Current PIM)
+                                                </h3>
+                                                
+                                                <div className="space-y-4">
+                                                    <div className="p-4 bg-white rounded-lg border-l-4 border-yellow-500">
+                                                        <h4 className="font-semibold mb-2">{whatAgentActuallySearches.step1_initialLookup.title}</h4>
+                                                        <div className="space-y-2 text-sm">
+                                                            {whatAgentActuallySearches.step1_initialLookup.searches.map((search, idx) => (
+                                                                <div key={idx} className="flex justify-between items-center p-2 bg-gray-50 rounded">
+                                                                    <code className="text-blue-600">"{search.term}"</code>
+                                                                    <span className="text-gray-600 text-xs">{search.results}</span>
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                        <p className="mt-3 text-red-600 font-semibold text-sm">⚠️ {whatAgentActuallySearches.step1_initialLookup.problem}</p>
+                                                    </div>
+
+                                                    <div className="p-4 bg-white rounded-lg border-l-4 border-red-500">
+                                                        <h4 className="font-semibold mb-3">{whatAgentActuallySearches.step2_semanticGaps.title}</h4>
+                                                        <div className="space-y-3">
+                                                            {whatAgentActuallySearches.step2_semanticGaps.missingIntelligence.slice(0, 2).map((gap, idx) => (
+                                                                <div key={idx} className="text-sm">
+                                                                    <div className="font-semibold text-gray-800 mb-1">Need: {gap.need}</div>
+                                                                    <div className="grid grid-cols-2 gap-2 text-xs">
+                                                                        <div className="p-2 bg-red-50 rounded">
+                                                                            <span className="text-red-600 font-semibold">Current PIM: </span>
+                                                                            <span className="text-gray-700">{gap.currentPIM}</span>
+                                                                        </div>
+                                                                        <div className="p-2 bg-green-50 rounded">
+                                                                            <span className="text-green-600 font-semibold">Agent Needs: </span>
+                                                                            <span className="text-gray-700">{gap.agentNeeds}</span>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="p-4 bg-white rounded-lg border-l-4 border-purple-500">
+                                                        <h4 className="font-semibold mb-2">{whatAgentActuallySearches.step3_fallback.title}</h4>
+                                                        <div className="space-y-1 text-sm text-gray-700 mb-3">
+                                                            {whatAgentActuallySearches.step3_fallback.actions.map((action, idx) => (
+                                                                <div key={idx} className="flex items-center gap-2">
+                                                                    <span className="text-purple-600">→</span>
+                                                                    <span>{action}</span>
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                        <div className="p-3 bg-red-50 rounded text-sm">
+                                                            <span className="font-semibold text-red-800">Cost per query: </span>
+                                                            <span className="text-red-600">{whatAgentActuallySearches.step3_fallback.cost}</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {/* Ideal Agent Response */}
+                                            <div className="p-6 bg-white border-2 border-green-300 rounded-lg">
+                                                <div className="flex items-center justify-between mb-4">
+                                                    <h4 className="font-bold text-lg flex items-center gap-2">
+                                                        <CheckCircle size={24} className="text-green-600" />
+                                                        What Agent SHOULD Be Able to Do (With Agent-Ready PIM)
+                                                    </h4>
+                                                    <span className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-semibold">
+                                                        {agentResponse.confidence}% Confidence
+                                                    </span>
+                                                </div>
+                                                
+                                                <p className="text-gray-800 mb-4 font-semibold">{agentResponse.answer}</p>
+                                                
+                                                <div className="mb-4 p-4 bg-gray-50 rounded-lg">
+                                                    <h5 className="font-semibold mb-2">Reasoning:</h5>
+                                                    <div className="space-y-1 text-gray-700">
+                                                        {agentResponse.reasoning.map((reason, idx) => (
+                                                            <p key={idx}>{reason}</p>
+                                                        ))}
+                                                    </div>
+                                                </div>
+
+                                                <div className="mb-4 p-4 bg-blue-50 rounded-lg">
+                                                    <h5 className="font-semibold mb-2">Alternative Consideration:</h5>
+                                                    <p className="text-gray-700">{agentResponse.alternatives}</p>
+                                                </div>
+
+                                                <div className="p-4 bg-purple-50 rounded-lg">
+                                                    <h5 className="font-semibold mb-2">Competitive Context:</h5>
+                                                    <p className="text-gray-700">{agentResponse.competitive}</p>
+                                                </div>
+
+                                                <div className="mt-4 p-3 bg-green-50 rounded text-sm">
+                                                    <span className="font-semibold text-green-800">With Agent-Ready PIM: </span>
+                                                    <span className="text-green-600">Single query, &lt;1 second response, $0.02 cost, 94% accuracy</span>
+                                                </div>
+                                            </div>
+
+                                            <div className="p-6 bg-red-50 border-l-4 border-red-600 rounded">
+                                                <h3 className="font-bold text-lg mb-2 flex items-center gap-2">
+                                                    <AlertCircle size={20} className="text-red-600" />
+                                                    The Gap: the company's Current PIM Cannot Support This Intelligence
+                                                </h3>
+                                                <div className="grid md:grid-cols-2 gap-4 mb-4">
+                                                    <div>
+                                                        <h4 className="font-semibold mb-2 text-green-700">What Current PIM Provides:</h4>
+                                                        <div className="space-y-1 text-sm">
+                                                            {agentResponse.currentPIMProvides.map((item, idx) => (
+                                                                <div key={idx} className="text-green-600">{item}</div>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                    <div>
+                                                        <h4 className="font-semibold mb-2 text-red-700">What's Missing for Agents:</h4>
+                                                        <div className="space-y-1 text-sm">
+                                                            {agentResponse.currentPIMCannotProvide.map((item, idx) => (
+                                                                <div key={idx} className="text-red-600">{item}</div>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <button
+                                                    onClick={() => setActiveView('gaps')}
+                                                    className="px-6 py-2 bg-red-600 text-white rounded-lg font-semibold hover:bg-red-700"
+                                                >
+                                                    See Detailed Capability Gaps →
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Gaps View */}
+                        {activeView === 'gaps' && (
+                            <div className="space-y-6">
+                                <div className="bg-white rounded-xl shadow-lg p-8">
+                                    <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
+                                        <AlertCircle size={28} className="text-blue-600" />
+                                        Capability Gaps: What's Missing for Agentic Commerce
+                                    </h2>
+
+                                    {/* Visual Data Flow Comparison */}
+                                    <div className="mb-8 p-6 bg-gradient-to-r from-gray-50 to-gray-100 rounded-xl">
+                                        <h3 className="font-bold text-xl mb-6 text-center">Data Flow: Traditional vs Agentic</h3>
+                                        <div className="grid md:grid-cols-2 gap-8">
+                                            {/* Traditional Flow */}
+                                            <div className="space-y-3">
+                                                <h4 className="font-bold text-center text-gray-700 mb-4">Traditional PIM Flow</h4>
+                                                <div className="flex flex-col items-center gap-3">
+                                                    <div className="w-full p-3 bg-blue-100 rounded-lg text-center">
+                                                        <div className="font-semibold">Product Data</div>
+                                                        <div className="text-xs text-gray-600">Name, SKU, Price, Description</div>
+                                                    </div>
+                                                    <div className="text-2xl">↓</div>
+                                                    <div className="w-full p-3 bg-blue-100 rounded-lg text-center">
+                                                        <div className="font-semibold">Web Page</div>
+                                                        <div className="text-xs text-gray-600">HTML + CSS Display</div>
+                                                    </div>
+                                                    <div className="text-2xl">↓</div>
+                                                    <div className="w-full p-3 bg-blue-100 rounded-lg text-center">
+                                                        <div className="font-semibold">Human Reads</div>
+                                                        <div className="text-xs text-gray-600">User interprets & decides</div>
+                                                    </div>
+                                                    <div className="text-2xl">↓</div>
+                                                    <div className="w-full p-3 bg-green-100 rounded-lg text-center font-semibold">
+                                                        Purchase
+                                                    </div>
+                                                </div>
+                                                <div className="mt-4 p-3 bg-gray-100 rounded text-sm text-center">
+                                                    <strong>Limitation:</strong> Requires human intelligence to connect use-case to product capability
+                                                </div>
+                                            </div>
+
+                                            {/* Agentic Flow */}
+                                            <div className="space-y-3">
+                                                <h4 className="font-bold text-center text-red-700 mb-4">Agentic PIM Flow</h4>
+                                                <div className="flex flex-col items-center gap-3">
+                                                    <div className="w-full p-3 bg-red-100 rounded-lg text-center">
+                                                        <div className="font-semibold">Semantic Intelligence Layer</div>
+                                                        <div className="text-xs text-gray-600">Use-case → Capability Mapping</div>
+                                                    </div>
+                                                    <div className="text-2xl">↓</div>
+                                                    <div className="w-full p-3 bg-red-100 rounded-lg text-center">
+                                                        <div className="font-semibold">Competitive Context</div>
+                                                        <div className="text-xs text-gray-600">Real-time Positioning Data</div>
+                                                    </div>
+                                                    <div className="text-2xl">↓</div>
+                                                    <div className="w-full p-3 bg-red-100 rounded-lg text-center">
+                                                        <div className="font-semibold">AI Agent Queries</div>
+                                                        <div className="text-xs text-gray-600">Natural language understanding</div>
+                                                    </div>
+                                                    <div className="text-2xl">↓</div>
+                                                    <div className="w-full p-3 bg-green-100 rounded-lg text-center font-semibold">
+                                                        Direct Purchase
+                                                    </div>
+                                                </div>
+                                                <div className="mt-4 p-3 bg-red-100 rounded text-sm text-center">
+                                                    <strong>Advantage:</strong> AI understands intent, validates requirements, compares options automatically
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Current vs Needed Comparison */}
+                                    <div className="grid md:grid-cols-2 gap-6 mb-8">
+                                        <div className="p-6 bg-green-50 rounded-lg border-2 border-green-300">
+                                            <h3 className="font-bold text-lg mb-4 text-green-800">✓ Current Capabilities</h3>
+                                            <div className="space-y-2">
+                                                {agentCapabilities.current.map((item, idx) => (
+                                                    <div key={idx} className="flex items-center gap-2 text-green-700">
+                                                        <CheckCircle size={18} />
+                                                        <span>{item.capability}</span>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                            <div className="mt-4 p-3 bg-white rounded text-sm">
+                                                <strong>Good for:</strong> Traditional e-commerce where humans browse and compare
+                                            </div>
+                                        </div>
+
+                                        <div className="p-6 bg-red-50 rounded-lg border-2 border-red-300">
+                                            <h3 className="font-bold text-lg mb-4 text-red-800">✗ Missing for Agents</h3>
+                                            <div className="space-y-2">
+                                                {agentCapabilities.missing.map((item, idx) => (
+                                                    <div key={idx} className="flex items-center gap-2 text-red-700">
+                                                        <AlertCircle size={18} />
+                                                        <span>{item.capability}</span>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                            <div className="mt-4 p-3 bg-white rounded text-sm">
+                                                <strong>Problem:</strong> AI agents cannot understand intent or make recommendations
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Example Scenario Visualization */}
+                                    <div className="mb-8 p-6 bg-purple-50 rounded-xl border-2 border-purple-300">
+                                        <h3 className="font-bold text-xl mb-4 text-purple-900">Concrete Example: "Drill for concrete work"</h3>
+                                        <div className="grid md:grid-cols-3 gap-4">
+                                            <div className="p-4 bg-white rounded-lg">
+                                                <h4 className="font-semibold mb-2 text-blue-700">What Agent Understands</h4>
+                                                <div className="text-sm space-y-1 text-gray-700">
+                                                    <div>• "concrete work" = heavy duty</div>
+                                                    <div>• Needs: high torque</div>
+                                                    <div>• Needs: hammer function</div>
+                                                    <div>• Battery: 4.5Ah+ for runtime</div>
+                                                </div>
+                                            </div>
+                                            <div className="p-4 bg-red-50 rounded-lg border-2 border-red-300">
+                                                <h4 className="font-semibold mb-2 text-red-700">What Current PIM Has</h4>
+                                                <div className="text-sm space-y-1 text-gray-700">
+                                                    <div>• Text: "hammer drill"</div>
+                                                    <div>• Spec: "1,200 in-lbs"</div>
+                                                    <div>• Spec: "32,000 BPM"</div>
+                                                    <div>• Battery SKU listed</div>
+                                                </div>
+                                            </div>
+                                            <div className="p-4 bg-green-50 rounded-lg border-2 border-green-300">
+                                                <h4 className="font-semibold mb-2 text-green-700">What Agent Needs</h4>
+                                                <div className="text-sm space-y-1 text-gray-700">
+                                                    <div>• application_type: "concrete"</div>
+                                                    <div>• min_torque: 1000 in-lbs</div>
+                                                    <div>• hammer_function: true</div>
+                                                    <div>• battery_runtime_map</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className="mt-4 p-4 bg-yellow-100 rounded-lg text-center">
+                                            <strong className="text-yellow-900">The Gap:</strong> 
+                                            <span className="ml-2 text-yellow-800">Agent cannot map "concrete work" to technical requirements without external searches</span>
+                                        </div>
+                                    </div>
+
+                                    {/* Detailed Gap Analysis */}
+                                    <h3 className="font-bold text-xl mb-4">Detailed Gap Analysis with Real Examples</h3>
+                                    
+                                    {/* Show Actual Product Data Structure */}
+                                    <div className="mb-8 p-6 bg-gray-900 rounded-xl text-white font-mono text-sm">
+                                        <h4 className="font-bold text-yellow-400 mb-4 font-sans">Example: M18 FUEL Hammer Drill (2804-22) in Current PIM</h4>
+                                        <div className="space-y-2 overflow-x-auto">
+                                            <div className="text-green-400">// Current PIM Data Structure (Flat & Limited)</div>
+                                            <div>{'{'}</div>
+                                            <div className="ml-4"><span className="text-blue-400">"sku"</span>: <span className="text-orange-400">"2804-22"</span>,</div>
+                                            <div className="ml-4"><span className="text-blue-400">"name"</span>: <span className="text-orange-400">"M18 FUEL 1/2\" Hammer Drill/Driver Kit"</span>,</div>
+                                            <div className="ml-4"><span className="text-blue-400">"price"</span>: <span className="text-orange-400">279.00</span>,</div>
+                                            <div className="ml-4"><span className="text-blue-400">"description"</span>: <span className="text-orange-400">"Delivers up to 1,200 in-lbs of torque..."</span>,</div>
+                                            <div className="ml-4"><span className="text-blue-400">"specs"</span>: <span className="text-orange-400">"1,200 in-lbs, 0-2,000 RPM, 6.9\" length"</span>,</div>
+                                            <div className="ml-4"><span className="text-blue-400">"included_items"</span>: <span className="text-orange-400">["2804-20", "48-11-1850", "48-59-1812"]</span></div>
+                                            <div>{'}'}</div>
+                                            <div className="mt-4 text-red-400">// ❌ Agent cannot understand what this is good for!</div>
+                                        </div>
+                                    </div>
+
+                                    <div className="mb-8 p-6 bg-gradient-to-br from-green-900 to-green-800 rounded-xl text-white font-mono text-sm">
+                                        <h4 className="font-bold text-green-300 mb-4 font-sans">Same Product with Agent-Ready Intelligence Layer</h4>
+                                        <div className="space-y-2 overflow-x-auto" style={{maxHeight: '500px'}}>
+                                            <div className="text-green-300">// Agent-Ready Data Structure (Semantic & Contextual)</div>
+                                            <div>{'{'}</div>
+                                            <div className="ml-4"><span className="text-blue-300">"sku"</span>: <span className="text-orange-300">"2804-22"</span>,</div>
+                                            <div className="ml-4"><span className="text-blue-300">"name"</span>: <span className="text-orange-300">"M18 FUEL 1/2\" Hammer Drill/Driver Kit"</span>,</div>
+                                            <div className="ml-4"><span className="text-blue-300">"price"</span>: {'{'}</div>
+                                            <div className="ml-8"><span className="text-blue-300">"base"</span>: <span className="text-orange-300">279.00</span>,</div>
+                                            <div className="ml-8"><span className="text-blue-300">"negotiable"</span>: <span className="text-orange-300">true</span>,</div>
+                                            <div className="ml-8"><span className="text-blue-300">"volume_discounts"</span>: {'{'}<span className="text-orange-300">"10+": 0.05, "50+": 0.12</span>{'}'}</div>
+                                            <div className="ml-4">{'}'},</div>
+                                            <div className="ml-4"><span className="text-blue-300">"applications"</span>: {'{'}</div>
+                                            <div className="ml-8"><span className="text-blue-300">"primary"</span>: <span className="text-orange-300">["concrete_drilling", "masonry", "heavy_duty_fastening"]</span>,</div>
+                                            <div className="ml-8"><span className="text-blue-300">"materials"</span>: <span className="text-orange-300">["concrete", "brick", "block", "stone", "wood", "metal"]</span>,</div>
+                                            <div className="ml-8"><span className="text-blue-300">"max_hole_sizes"</span>: {'{'}</div>
+                                            <div className="ml-12"><span className="text-orange-300">"concrete": "1/2 inch", "wood": "2 inch", "metal": "1/2 inch"</span></div>
+                                            <div className="ml-8">{'}'}</div>
+                                            <div className="ml-4">{'}'},</div>
+                                            <div className="ml-4"><span className="text-blue-300">"performance"</span>: {'{'}</div>
+                                            <div className="ml-8"><span className="text-blue-300">"torque"</span>: {'{'}<span className="text-orange-300">"value": 1200, "unit": "in-lbs", "percentile": 95</span>{'}'},</div>
+                                            <div className="ml-8"><span className="text-blue-300">"rpm"</span>: {'{'}<span className="text-orange-300">"max": 2000, "modes": 2</span>{'}'},</div>
+                                            <div className="ml-8"><span className="text-blue-300">"bpm"</span>: {'{'}<span className="text-orange-300">"value": 32000, "hammer_function": true</span>{'}'}</div>
+                                            <div className="ml-4">{'}'},</div>
+                                            <div className="ml-4"><span className="text-blue-300">"battery_runtime"</span>: {'{'}</div>
+                                            <div className="ml-8"><span className="text-blue-300">"concrete_1_2_inch_holes"</span>: <span className="text-orange-300">85</span>,</div>
+                                            <div className="ml-8"><span className="text-blue-300">"wood_2_inch_holes"</span>: <span className="text-orange-300">120</span>,</div>
+                                            <div className="ml-8"><span className="text-blue-300">"capacity_ah"</span>: <span className="text-orange-300">5.0</span></div>
+                                            <div className="ml-4">{'}'},</div>
+                                            <div className="ml-4"><span className="text-blue-300">"competitive_position"</span>: {'{'}</div>
+                                            <div className="ml-8"><span className="text-blue-300">"torque_vs_dewalt_dcd999"</span>: <span className="text-orange-300">"+0%"</span>,</div>
+                                            <div className="ml-8"><span className="text-blue-300">"price_vs_dewalt_dcd999"</span>: <span className="text-orange-300">"-7%"</span>,</div>
+                                            <div className="ml-8"><span className="text-blue-300">"runtime_vs_makita_xph14"</span>: <span className="text-orange-300">"+12%"</span></div>
+                                            <div className="ml-4">{'}'},</div>
+                                            <div className="ml-4"><span className="text-blue-300">"ecosystem"</span>: {'{'}</div>
+                                            <div className="ml-8"><span className="text-blue-300">"compatible_batteries"</span>: <span className="text-orange-300">["M18_all"]</span>,</div>
+                                            <div className="ml-8"><span className="text-blue-300">"complementary_tools"</span>: <span className="text-orange-300">["2853-20", "2767-20", "2704-20"]</span>,</div>
+                                            <div className="ml-8"><span className="text-blue-300">"recommended_accessories"</span>: <span className="text-orange-300">["masonry_bits", "dust_extractor"]</span></div>
+                                            <div className="ml-4">{'}'}</div>
+                                            <div>{'}'}</div>
+                                            <div className="mt-4 text-green-300">// ✅ Agent can now intelligently recommend for concrete work!</div>
+                                        </div>
+                                    </div>
+
+                                    <div className="space-y-4">
+                                        {gaps.map((gap, idx) => {
+                                            const IconComponent = gap.icon;
+                                            return (
+                                                <div key={idx} className="p-6 bg-gray-50 rounded-lg border border-gray-200 hover:shadow-md transition-shadow">
+                                                    <div className="flex items-start gap-4">
+                                                        <div className="p-3 bg-blue-100 rounded-lg">
+                                                            <IconComponent size={24} className="text-blue-600" />
+                                                        </div>
+                                                        <div className="flex-1">
+                                                            <h4 className="font-bold text-lg mb-2">{gap.gap}</h4>
+                                                            <div className="grid md:grid-cols-2 gap-4 mb-3">
+                                                                <div>
+                                                                    <span className="text-sm font-semibold text-red-600">Current State:</span>
+                                                                    <p className="text-sm text-gray-700">{gap.current}</p>
+                                                                </div>
+                                                                <div>
+                                                                    <span className="text-sm font-semibold text-green-600">Needed for Agents:</span>
+                                                                    <p className="text-sm text-gray-700">{gap.needed}</p>
+                                                                </div>
+                                                            </div>
+                                                            <div className="p-3 bg-yellow-50 border-l-4 border-yellow-400 rounded">
+                                                                <span className="text-sm font-semibold">Business Impact: </span>
+                                                                <span className="text-sm text-gray-700">{gap.impact}</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+
+                                    <div className="mt-8 p-6 bg-blue-50 border-l-4 border-blue-600 rounded">
+                                        <h3 className="font-bold text-lg mb-2">The Bottom Line</h3>
+                                        <p className="text-gray-700 mb-3">
+                                            the company's current PIM is excellent for traditional e-commerce, but fundamentally unprepared for agentic commerce. When 30-40% of B2B purchasing happens through AI agents by 2028, the company needs data infrastructure that can compete programmatically.
+                                        </p>
+                                        <button
+                                            onClick={() => setActiveView('services')}
+                                            className="px-6 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700"
+                                        >
+                                            See Solutions →
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Services View */}
+                        {activeView === 'services' && (
+                            <div className="space-y-6">
+                                <div className="bg-white rounded-xl shadow-lg p-8">
+                                    <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
+                                        <TrendingUp size={28} className="text-green-600" />
+                                        Agent-Ready Commerce Solutions for the company
+                                    </h2>
+                                    <p className="text-gray-600 mb-8">
+                                        Transform the company's PIM from a catalog into an AI-competitive weapon
+                                    </p>
+
+                                    <div className="space-y-6">
+                                        {ntaraServices.map((service, idx) => (
+                                            <div key={idx} className="p-6 bg-gradient-to-r from-gray-50 to-white rounded-lg border-2 border-gray-200 hover:border-green-400 hover:shadow-lg transition-all">
+                                                <div className="flex items-start justify-between mb-4 flex-wrap gap-4">
+                                                    <div className="flex-1">
+                                                        <h3 className="font-bold text-xl mb-2 text-gray-900">{service.service}</h3>
+                                                        <p className="text-gray-700 mb-3">{service.description}</p>
+                                                    </div>
+                                                    <div className="text-right">
+                                                        <div className="px-4 py-2 bg-green-100 text-green-800 rounded-lg font-bold text-lg whitespace-nowrap">
+                                                            {service.value}
+                                                        </div>
+                                                        <div className="text-sm text-gray-500 mt-1">{service.timeline}</div>
+                                                    </div>
+                                                </div>
+                                                <div className="p-4 bg-blue-50 rounded-lg">
+                                                    <span className="font-semibold text-blue-900">Deliverable: </span>
+                                                    <span className="text-blue-800">{service.deliverable}</span>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+
+                                    <div className="mt-8 grid md:grid-cols-2 gap-6">
+                                        <div className="p-6 bg-green-50 rounded-lg border-2 border-green-300">
+                                            <h3 className="font-bold text-lg mb-3 text-green-800">Total Implementation Value</h3>
+                                            <div className="text-4xl font-bold text-green-600 mb-2">$4M - $5.1M</div>
+                                            <p className="text-gray-700 text-sm">+ Ongoing revenue from monitoring, maintenance, and GMV share</p>
+                                            <div className="mt-4 space-y-1 text-sm text-gray-600">
+                                                <p>• Expected ongoing: $200K-300K/year</p>
+                                                <p>• Potential GMV share: 0.5% of agent-driven sales</p>
+                                                <p>• If 20% of the company's $3B becomes agent-driven: $3M/year</p>
+                                            </div>
+                                        </div>
+
+                                        <div className="p-6 bg-purple-50 rounded-lg border-2 border-purple-300">
+                                            <h3 className="font-bold text-lg mb-3 text-purple-800">Strategic Timeline</h3>
+                                            <div className="space-y-3">
+                                                <div>
+                                                    <div className="font-semibold text-purple-900">Phase 1 (Q1-Q2 2026)</div>
+                                                    <p className="text-sm text-gray-700">Agent-Ready Data + Competitive Intel</p>
+                                                </div>
+                                                <div>
+                                                    <div className="font-semibold text-purple-900">Phase 2 (Q2-Q3 2026)</div>
+                                                    <p className="text-sm text-gray-700">Compatibility Graph + Dynamic Bundling</p>
+                                                </div>
+                                                <div>
+                                                    <div className="font-semibold text-purple-900">Phase 3 (Q3-Q4 2026)</div>
+                                                    <p className="text-sm text-gray-700">Agent API Layer + Pilot Programs</p>
+                                                </div>
+                                                <div>
+                                                    <div className="font-semibold text-purple-900">Q1 2027</div>
+                                                    <p className="text-sm text-gray-700">Full agent commerce readiness</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="mt-8 p-8 bg-gradient-to-r from-red-600 to-red-700 text-white rounded-xl">
+                                        <h3 className="font-bold text-2xl mb-4">The Competitive Argument</h3>
+                                        <div className="space-y-3 text-lg">
+                                            <p>"the company, you spent millions building the best cordless tool ecosystem. Now you need to spend to ensure AI agents can understand and recommend that ecosystem."</p>
+                                            <p className="font-semibold">"DeWalt and Makita are having the same conversation with their PIM providers. Whoever gets agent-ready first wins the next decade of B2B procurement."</p>
+                                            <p>"This isn't an IT project. This is a competitive positioning project that happens to involve data infrastructure."</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<AgenticDemo />, document.getElementById('root'));
+        
+        // Hide loading spinner once React has rendered
+        document.getElementById('loading').style.display = 'none';
+    </script>
+</body>
+</html>
