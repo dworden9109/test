@@ -39,9 +39,12 @@ def remove_unused_placeholders(slide, keep_idx=(0,)):
         if ph.placeholder_format.idx not in keep_idx:
             ph._element.getparent().remove(ph._element)
 
+def _emu(v):
+    return Emu(int(round(v)))
+
 def add_rect(slide, left, top, width, height, fill_hex, line_hex=None, line_pt=0.75,
              shape=MSO_SHAPE.RECTANGLE, radius=None):
-    sp = slide.shapes.add_shape(shape, left, top, width, height)
+    sp = slide.shapes.add_shape(shape, _emu(left), _emu(top), _emu(width), _emu(height))
     if fill_hex is None:
         sp.fill.background()
     else:
@@ -64,7 +67,7 @@ def _style_run(run, size, bold, italic, color, font="Aptos"):
 def add_text(slide, text, left, top, width, height, size=10, bold=False,
              italic=False, color="333333", align=PP_ALIGN.LEFT, margin0=False,
              anchor=MSO_ANCHOR.TOP, wrap=True):
-    tb = slide.shapes.add_textbox(left, top, width, height)
+    tb = slide.shapes.add_textbox(_emu(left), _emu(top), _emu(width), _emu(height))
     tf = tb.text_frame; tf.word_wrap = wrap; tf.vertical_anchor = anchor
     if margin0:
         tf.margin_left = 0; tf.margin_right = 0; tf.margin_top = 0; tf.margin_bottom = 0
@@ -113,7 +116,7 @@ def set_auto_number(paragraph, fmt="arabicPeriod", start_at=1,
 def bullet_block(slide, items, left, top, width, height, size=11, color="333333",
                  space_after=6, lead_bold=True):
     """items: list of str or (lead, rest) tuples; lead is bolded."""
-    tb = slide.shapes.add_textbox(left, top, width, height)
+    tb = slide.shapes.add_textbox(_emu(left), _emu(top), _emu(width), _emu(height))
     tf = tb.text_frame; tf.word_wrap = True
     for i, item in enumerate(items):
         p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
@@ -162,6 +165,9 @@ def source_note(slide, text, top=None):
              size=7.5, color=GTEXT)
 
 def add_connector(slide, x1, y1, x2, y2, color=ACCENT, width_pt=2.5, dash=None):
+    # PowerPoint requires integer EMU coordinates; float arithmetic upstream
+    # (e.g. width/3) must never leak into the XML or the file needs "repair".
+    x1, y1, x2, y2 = (Emu(int(round(v))) for v in (x1, y1, x2, y2))
     cn = slide.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, x1, y1, x2, y2)
     cn.line.color.rgb = RGBColor.from_string(color)
     cn.line.width = Pt(width_pt)
